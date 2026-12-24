@@ -112,7 +112,8 @@ online — those statements are marked, held back, and need `--allow-rebuild`.
 
 **Assume what Evolution shipped.** Every rule is checked against the live schema first. An index
 that already exists, or one a wider index already covers, is reported as satisfied and skipped.
-A unique constraint is blocked, with a count, while the data still has duplicates.
+A unique constraint is blocked, with a count, while the data still has duplicates; `db:tune` names
+it and still exits 0.
 
 **Change what it cannot put back.** Every pending change carries its own undo statement,
 computed from the live schema at the moment it is planned. `db:doctor --json` prints those next

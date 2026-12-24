@@ -4,6 +4,14 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project follows
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.7.1] - 2026-12-24
+
+### Fixed
+
+- `db:tune` names each change the data blocks, with the reason, and points at `db:doctor`. It said
+  `Nothing to apply.` or counted what it applied, so a unique index that duplicate rows kept out
+  went unnoticed. The exit code is as before.
+
 ## [1.7.0] - 2026-11-19
 
 ### Changed

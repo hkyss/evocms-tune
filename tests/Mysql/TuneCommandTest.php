@@ -56,6 +56,21 @@ class TuneCommandTest extends MysqlTestCase
         $this->assertSame(['PRIMARY', 'parent'], $this->indexesOf('site_content'));
     }
 
+    public function testAChangeTheDataBlocksIsReportedAndDoesNotFailTheRun(): void
+    {
+        $this->createContent('KEY `parent` (`parent`)');
+        $this->connection->statement('INSERT INTO `evo_site_content` (`parent`, `template`) VALUES (1, 1), (1, 1)');
+
+        $tester = $this->artisan(new TuneWithRules([
+            Rule::addUnique('content.one', 'site_content', 'one', ['parent', 'template'], Tier::Core, 'One per parent.'),
+        ]), ['--force' => true]);
+
+        $this->assertSame(0, $tester->getStatusCode(), $tester->getDisplay());
+        $this->assertStringContainsString('blocked site_content.', $tester->getDisplay());
+        $this->assertStringContainsString('1 duplicate group(s) on (parent, template)', $tester->getDisplay());
+        $this->assertStringContainsString('db:doctor', $tester->getDisplay());
+    }
+
     private function tuneAddingWide(): TuneWithRules
     {
         return new TuneWithRules([

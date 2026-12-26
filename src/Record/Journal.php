@@ -162,7 +162,7 @@ class Journal
                 $undo[] = new Statement(
                     (string) $statement['sql'],
                     (bool) ($statement['online'] ?? true),
-                    (string) ($row['table_name'] ?? ''),
+                    $this->reader->qualify((string) ($row['table_name'] ?? '')),
                     is_array($guard) ? Guard::fromArray($guard) : null
                 );
             }

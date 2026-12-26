@@ -110,6 +110,10 @@ statement, and `db:tune` asks before it runs them.
 and refuse to run any other way. Dropping the last fulltext index on a table cannot be done
 online — those statements are marked, held back, and need `--allow-rebuild`.
 
+**Wait for a table without limit.** Even an online change needs the table to itself for a moment,
+and queries that arrive while it waits queue behind it. `db:tune` and `db:untune` give up after
+30 seconds, report the change as failed and leave it for the next run.
+
 **Assume what Evolution shipped.** Every rule is checked against the live schema first. An index
 that already exists, or one a wider index already covers, is reported as satisfied and skipped.
 A unique constraint is blocked, with a count, while the data still has duplicates; `db:tune` names

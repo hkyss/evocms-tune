@@ -9,6 +9,8 @@ use Illuminate\Database\Connection;
 
 class Applier
 {
+    private const LOCK_WAIT_SECONDS = 30;
+
     public function __construct(private readonly Connection $connection)
     {
     }
@@ -27,11 +29,17 @@ class Applier
     {
         $this->admit($statements, $allowRebuild);
 
+        $previous = $this->lockWaitTimeout();
         $executed = [];
+        $this->limitLockWait(self::LOCK_WAIT_SECONDS);
 
-        foreach ($statements as $statement) {
-            $this->connection->statement($statement->sql);
-            $executed[] = $statement->sql;
+        try {
+            foreach ($statements as $statement) {
+                $this->connection->statement($statement->sql);
+                $executed[] = $statement->sql;
+            }
+        } finally {
+            $this->limitLockWait($previous);
         }
 
         return $executed;
@@ -45,5 +53,17 @@ class Applier
                 throw new RebuildRefused($statement);
             }
         }
+    }
+
+    private function lockWaitTimeout(): int
+    {
+        $row = $this->connection->selectOne('SELECT @@SESSION.lock_wait_timeout AS `seconds`');
+
+        return (int) ($row->seconds ?? 0);
+    }
+
+    private function limitLockWait(int $seconds): void
+    {
+        $this->connection->statement(sprintf('SET SESSION lock_wait_timeout = %d', $seconds));
     }
 }

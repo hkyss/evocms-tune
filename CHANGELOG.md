@@ -4,6 +4,15 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project follows
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.7.2] - 2026-12-27
+
+Safer statements on a live site.
+
+### Fixed
+
+- `db:tune` and `db:untune` wait at most 30 seconds for a table lock. A change that cannot get it is reported as failed and can be run again. The session's `lock_wait_timeout` is restored afterwards.
+- `db:untune` reads statistics again on the tables it changed when the database has a table prefix.
+
 ## [1.7.1] - 2026-12-26
 
 ### Fixed

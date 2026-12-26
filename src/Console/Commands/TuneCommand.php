@@ -35,6 +35,7 @@ class TuneCommand extends DatabaseCommand
 
         $this->newLine();
         $this->reportPlatform();
+        $this->reportBlocked($plan);
 
         if ($pending === []) {
             $this->info('Nothing to apply.');
@@ -72,6 +73,27 @@ class TuneCommand extends DatabaseCommand
         }
 
         return $this->applyAll($plan);
+    }
+
+    private function reportBlocked(Plan $plan): void
+    {
+        $blocked = $plan->blocked();
+
+        if ($blocked === []) {
+            return;
+        }
+
+        foreach ($blocked as $finding) {
+            $this->line(sprintf(
+                '  <fg=red>blocked</> %s.%s — %s',
+                $finding->rule->table,
+                $finding->rule->describe(),
+                (string) $finding->detail
+            ));
+        }
+
+        $this->warn(sprintf('%d change(s) blocked by the data. php artisan db:doctor shows why.', count($blocked)));
+        $this->newLine();
     }
 
     private function applyAll(Plan $plan): int
